@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>GrabaHec 11.37 - Full Toolset</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400&family=Archivo+Narrow:wght@400&family=Saira+Extra+Condensed:wght@400&family=Antonio:wght@400&family=Oswald:wght@300;400&family=Barlow+Condensed:wght@300;400&family=Open+Sans:wght@300;400&family=Lato:wght@300;400&family=Montserrat:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --bg-main: #1a2639; --card-bg: #25334a; 
+            --neon-green: #00ffa2; --neon-yellow: #fcc419;
+            --text-main: #ffffff; --border-color: #334466;
+        }
+
+        body { font-family: 'Roboto Condensed', sans-serif; background: var(--bg-main); color: var(--text-main); margin: 0; display: flex; flex-direction: column; align-items: center; height: 100vh; overflow: hidden; }
+
+        .workspace { background: #0f172a; padding: 15px; width: 100%; display: flex; justify-content: center; align-items: center; border-bottom: 2px solid var(--neon-green); box-sizing: border-box; flex: 0 0 auto; min-height: 270px; }
+        
+        .white-box { 
+            width: 230px; height: 230px; background: white; border-radius: 4px; 
+            position: relative; box-shadow: 0 0 25px rgba(0,255,162,0.2); 
+            overflow: hidden; transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); 
+        }
+        .box-eco-view { height: 130px !important; } 
+
+        #canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+
+        .bottom-panel { background: var(--bg-main); width: 100%; flex: 1; display: flex; flex-direction: column; align-items: center; padding-top: 5px; position: relative; overflow-y: auto; }
+        .logo-bar { width: 100%; min-height: 55px; display: flex; align-items: center; gap: 10px; padding: 5px 15px; overflow-x: auto; background: rgba(0,0,0,0.3); border-bottom: 1px solid var(--border-color); }
+        .logo-item { height: 38px; width: 38px; background: white; border-radius: 4px; border: 1px solid var(--neon-green); object-fit: contain; cursor: pointer; }
+
+        .main-panel { width: 100%; max-width: 400px; padding: 0 15px; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; }
+        
+        .mode-zone { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 5px 0; }
+        .btn-mode { height: 40px; border-radius: 8px; border: 1px solid var(--border-color); background: #1e293b; color: #94a3b8; font-size: 11px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-mode.active { border-color: var(--neon-green); background: rgba(0, 255, 162, 0.1); color: var(--neon-green); }
+
+        .card { background: var(--card-bg); padding: 10px; border-radius: 12px; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 6px; }
+        .row { display: flex; align-items: center; gap: 8px; width: 100%; }
+        
+        .input-patente { flex: 1; font-size: 22px; background: #0f172a; border: 1px solid var(--neon-green); color: var(--neon-green); text-align: center; border-radius: 8px; padding: 6px; text-transform: uppercase; }
+        .input-search { flex: 1; font-size: 12px; background: #1e293b; border: 1px solid var(--border-color); color: white; padding: 10px; border-radius: 8px; }
+
+        .custom-select { position: relative; flex: 1; }
+        .select-trigger { background: #1e293b; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 11px; cursor: pointer; display: flex; justify-content: space-between; }
+        .options-list { position: absolute; bottom: 105%; left: 0; width: 100%; background: var(--card-bg); border: 1px solid var(--neon-green); border-radius: 10px; display: none; z-index: 9999; max-height: 220px; overflow-y: auto; }
+        .options-list.show { display: block; }
+        .option { padding: 10px; border-bottom: 1px solid var(--border-color); cursor: pointer; font-size: 13px; font-weight: 300; }
+
+        .btn-neon { background: var(--neon-green); border: none; border-radius: 8px; color: #0f172a; font-weight: bold; padding: 10px; cursor: pointer; }
+        .btn-circle { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .btn-action { background: #334466; color: white; border: none; border-radius: 8px; width: 38px; height: 38px; cursor: pointer; }
+
+        .btn-print-main { width: 65px; height: 65px; border-radius: 50%; border: none; background: var(--neon-green); color: #0f172a; font-size: 26px; cursor: pointer; box-shadow: 0 0 15px rgba(0, 255, 162, 0.4); margin: 10px auto; display: flex; align-items: center; justify-content: center; }
+
+        .val-display { font-size: 12px; color: var(--neon-green); text-align: center; font-family: monospace; }
+
+        @media print {
+            body > *:not(.workspace) { display: none !important; }
+            .workspace { position: absolute; top: 0; left: 0; width: 58mm; padding: 0; background: white; border: none; }
+            .white-box { border: none !important; box-shadow: none !important; border-radius: 0; width: 58mm; }
+            #canvas { transform: scaleX(-1); width: 100%; }
+            @page { size: 58mm auto; margin: 0; }
+        }
+    </style>
+</head>
+<body onclick="cerrarMenu()">
+
+    <div class="workspace">
+        <div class="white-box" id="boxGuard"><canvas id="canvas" width="600" height="600"></canvas></div>
+    </div>
+
+    <div class="bottom-panel">
+        <div class="logo-bar" id="logoBar"></div>
+
+        <div class="main-panel">
+            <div class="mode-zone">
+                <button id="modeLogo" class="btn-mode active" onclick="setModo(false)">CON LOGO</button>
+                <button id="modeEco" class="btn-mode" onclick="setModo(true)">SIN LOGO (Eco)</button>
+            </div>
+
+            <div class="card">
+                <div class="row">
+                    <input type="text" id="inPatente" class="input-patente" placeholder="PATENTE" maxlength="8">
+                    <button class="btn-neon btn-circle" onclick="cambiarTamano('patente', -2)"><i class="fa-solid fa-minus"></i></button>
+                    <button class="btn-neon btn-circle" onclick="cambiarTamano('patente', 2)"><i class="fa-solid fa-plus"></i></button>
+                </div>
+                <div class="val-display">Altura Real: <span id="mmTag" style="font-weight:bold; color:var(--neon-yellow)">10.0</span> mm</div>
+            </div>
+
+            <div class="card">
+                <div class="row">
+                    <input type="text" id="webSearch" class="input-search" placeholder="Buscar logo en Google...">
+                    <button class="btn-action" style="color:var(--neon-green)" onclick="buscarEnGoogle()"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <button class="btn-action" onclick="document.getElementById('folderInput').click()"><i class="fa-solid fa-folder-open"></i></button>
+                    <input type="file" id="folderInput" hidden webkitdirectory directory multiple onchange="leerCarpeta(event)">
+                    <button class="btn-action" onclick="pegarImagen()"><i class="fa-solid fa-paste"></i></button>
+                    <button class="btn-action" style="color:#ff5555" onclick="borrarLogo()"><i class="fa-solid fa-trash-can"></i></button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="row">
+                    <div class="custom-select" onclick="event.stopPropagation()">
+                        <div class="select-trigger" id="currentFont" onclick="toggleMenu()">Antonio (Alta) <i class="fa-solid fa-chevron-up"></i></div>
+                        <div id="fontOptions" class="options-list">
+                            <div class="option" onclick="selectFont('400 110px \'Antonio\'', 'Antonio (Alta)')">Antonio (Alta)</div>
+                            <div class="option" onclick="selectFont('400 110px \'Saira Extra Condensed\'', 'Saira Extra Cond.')">Saira Extra Cond.</div>
+                            <div class="option" onclick="selectFont('400 110px \'Archivo Narrow\'', 'Archivo Narrow')">Archivo Narrow</div>
+                            <div class="option" onclick="selectFont('400 110px \'Oswald\'', 'Oswald Normal')">Oswald Normal</div>
+                            <div class="option" onclick="selectFont('400 110px \'Roboto Condensed\'', 'Roboto Light')">Roboto Light</div>
+                            <div class="option" onclick="selectFont('400 110px \'Open Sans\'', 'Open Sans Normal')">Open Sans Normal</div>
+                            <div class="option" onclick="selectFont('300 110px \'Lato\'', 'Lato Thin')">Lato Thin</div>
+                            <div class="option" onclick="selectFont('400 110px \'Montserrat\'', 'Montserrat Light')">Montserrat Light</div>
+                        </div>
+                    </div>
+                    <div class="row" style="width: auto;">
+                        <button class="btn-neon" style="padding:8px" onclick="cambiarTamano('logo', -5)"><i class="fa-solid fa-minus"></i></button>
+                        <span class="val-display" style="min-width:30px" id="logoScaleTag">100%</span>
+                        <button class="btn-neon" style="padding:8px" onclick="cambiarTamano('logo', 5)"><i class="fa-solid fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-print-main" onclick="window.print()">
+                <i class="fa-solid fa-print"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let selectedFont = "400 110px 'Antonio'";
+        let isEcoMode = false;
+        const PIXELS_PER_MM = (600 / 58) * 1.625; 
+        let state = { patente: { y: 350, size: Math.round(10 * PIXELS_PER_MM) }, logo: { y: 150, scale: 100, img: new Image() } };
+
+        document.getElementById('inPatente').addEventListener('keypress', (e) => { if (e.key === 'Enter') { dibujar(); e.target.blur(); }});
+
+        function setModo(eco) {
+            isEcoMode = eco;
+            document.getElementById('modeEco').classList.toggle('active', eco);
+            document.getElementById('modeLogo').classList.toggle('active', !eco);
+            document.getElementById('boxGuard').classList.toggle('box-eco-view', eco);
+            setTimeout(dibujar, 50);
+        }
+
+        function toggleMenu() { document.getElementById('fontOptions').classList.toggle('show'); }
+        function cerrarMenu() { document.getElementById('fontOptions').classList.remove('show'); }
+        function selectFont(val, name) {
+            selectedFont = val;
+            document.getElementById('currentFont').innerHTML = `${name} <i class="fa-solid fa-chevron-up"></i>`;
+            cerrarMenu(); dibujar();
+        }
+
+        function dibujar() {
+            const txt = document.getElementById('inPatente').value.toUpperCase();
+            const canvasHeight = isEcoMode ? 330 : 600; 
+            canvas.height = canvasHeight;
+            ctx.fillStyle = "white"; ctx.fillRect(0, 0, 600, canvasHeight);
+            
+            ctx.strokeStyle = "black"; ctx.lineWidth = 1.5;
+            const ms = 30; const p = 2; 
+            ctx.beginPath(); ctx.moveTo(p, p+ms); ctx.lineTo(p, p); ctx.lineTo(p+ms, p); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(600-p-ms, p); ctx.lineTo(600-p, p); ctx.lineTo(600-p, p+ms); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(p, canvasHeight-p-ms); ctx.lineTo(p, canvasHeight-p); ctx.lineTo(p+ms, canvasHeight-p); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(600-p-ms, canvasHeight-p); ctx.lineTo(600-p, canvasHeight-p); ctx.lineTo(600-p, canvasHeight-p-ms); ctx.stroke();
+
+            if (!isEcoMode && state.logo.img.src) {
+                const r = state.logo.img.width / state.logo.img.height;
+                const w = 350 * (state.logo.scale / 100);
+                const h = w / r;
+                ctx.drawImage(state.logo.img, 300 - w/2, state.logo.y - h/2, w, h);
+            }
+
+            if (txt) {
+                const drawY = isEcoMode ? (canvasHeight / 2) + (state.patente.size / 3) : state.patente.y;
+                ctx.fillStyle = "black"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; 
+                ctx.font = selectedFont.replace(/\d+px/, state.patente.size + "px");
+                ctx.fillText(txt, 300, drawY);
+            }
+            document.getElementById('logoScaleTag').innerText = `${state.logo.scale}%`;
+            document.getElementById('mmTag').innerText = (state.patente.size / PIXELS_PER_MM).toFixed(1);
+        }
+
+        function procesarBN(src) {
+            const img = new Image(); img.crossOrigin = "anonymous";
+            img.onload = () => {
+                const c = document.createElement('canvas'); const x = c.getContext('2d');
+                c.width = img.width; c.height = img.height; x.drawImage(img, 0, 0);
+                const d = x.getImageData(0, 0, c.width, c.height);
+                for (let i = 0; i < d.data.length; i += 4) {
+                    const v = (d.data[i] + d.data[i+1] + d.data[i+2]) / 3 < 128 ? 0 : 255;
+                    d.data[i] = d.data[i+1] = d.data[i+2] = v;
+                }
+                x.putImageData(d, 0, 0); state.logo.img.src = c.toDataURL();
+                state.logo.img.onload = () => dibujar();
+            };
+            img.src = src;
+        }
+
+        function buscarEnGoogle() {
+            const q = document.getElementById('webSearch').value;
+            if(q) window.open(`https://www.google.com/search?q=${q}+logo+vector+silhouette+white&tbm=isch`, '_blank');
+        }
+
+        async function pegarImagen() {
+            try {
+                const items = await navigator.clipboard.read();
+                for (const item of items) {
+                    if (item.types.some(t => t.startsWith('image/'))) {
+                        const blob = await item.getType(item.types.find(t => t.startsWith('image/')));
+                        const r = new FileReader();
+                        r.onload = e => procesarBN(e.target.result); r.readAsDataURL(blob);
+                    }
+                }
+            } catch (e) { alert("Pega una imagen."); }
+        }
+
+        function leerCarpeta(e) {
+            const bar = document.getElementById('logoBar');
+            const files = Array.from(e.target.files).filter(f => f.type.startsWith('image/'));
+            if(files.length > 0) bar.innerHTML = "";
+            files.forEach(f => {
+                const r = new FileReader();
+                r.onload = (ev) => {
+                    const img = document.createElement('img'); img.src = ev.target.result; img.className = 'logo-item';
+                    img.onclick = () => procesarBN(img.src);
+                    bar.appendChild(img);
+                };
+                r.readAsDataURL(f);
+            });
+        }
+
+        function borrarLogo() { state.logo.img = new Image(); dibujar(); }
+        function cambiarTamano(t, d) { if(t === 'patente') state.patente.size += d; else state.logo.scale += d; dibujar(); }
+
+        const getPos = (e) => {
+            const r = canvas.getBoundingClientRect();
+            const y = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+            return y * (canvas.height / r.height);
+        };
+
+        let drag = false;
+        canvas.addEventListener('mousedown', e => { if (!isEcoMode && Math.abs(getPos(e) - state.logo.y) < 80) drag = true; });
+        window.addEventListener('mousemove', e => { if(drag) { state.logo.y = getPos(e); dibujar(); }});
+        window.addEventListener('mouseup', () => drag = false);
+        canvas.addEventListener('touchstart', e => { if (!isEcoMode && Math.abs(getPos(e) - state.logo.y) < 80) { drag = true; e.preventDefault(); } }, {passive:false});
+        window.addEventListener('touchmove', e => { if(drag) { e.preventDefault(); state.logo.y = getPos(e); dibujar(); }}, {passive:false});
+        window.addEventListener('touchend', () => drag = false);
+
+        dibujar();
+    </script>
+</body>
+</html>
